@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UGCloud Auto System - Task Injection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-base: #060608; --fg: #EDEEF2; --fg-muted: #7a7f8e;
+            --accent: #4F8EF7; --accent-2: #38BDF8; --success: #34D399;
+            --border: rgba(255, 255, 255, 0.07); --mono: 'JetBrains Mono', monospace;
+        }
+        body { font-family: 'DM Sans', sans-serif; background-color: var(--bg-base); color: var(--fg); margin: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        .bg-scene { position: fixed; inset: 0; z-index: 0; background: radial-gradient(circle at 50% -10%, rgba(79, 142, 247, 0.15), var(--bg-base)); pointer-events: none; }
+        header { position: relative; z-index: 1; padding: 20px 6%; border-bottom: 1px solid var(--border); backdrop-filter: blur(10px); display: flex; justify-content: center; }
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--fg); text-decoration: none; }
+        .logo i { color: var(--accent); }
+        .wrapper { position: relative; z-index: 1; max-width: 700px; margin: 60px auto; width: 90%; }
+        .card { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 24px; padding: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .title { font-size: 24px; text-align: center; margin-bottom: 10px; }
+        .desc { color: var(--fg-muted); text-align: center; margin-bottom: 30px; font-size: 14px; }
+        .editor { background: #000; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
+        .editor-bar { padding: 10px 15px; background: rgba(255,255,255,0.05); display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--fg-muted); }
+        textarea { width: 100%; height: 180px; background: transparent; color: var(--accent-2); border: none; padding: 15px; font-family: var(--mono); font-size: 13px; outline: none; resize: none; box-sizing: border-box; }
+        .btn-submit { width: 100%; padding: 16px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-submit:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+        footer { margin-top: auto; text-align: center; color: var(--fg-muted); font-size: 11px; padding: 20px; }
+    </style>
+</head>
+<body>
+    <div class="bg-scene"></div>
+    <header>
+        <a class="logo" href="#"><i class="fa-solid fa-cloud-bolt"></i> UG PHONE AUTO BUY</a>
+    </header>
+
+    <div class="wrapper">
+        <div class="card">
+            <h1 class="title">Khởi tạo bằng Task ID Injection</h1>
+            <p class="desc">Dán JSON mã LocalStorage của bạn vào bên dưới để đánh lừa Server nhận máy trial.</p>
+            
+            <div class="editor">
+                <div class="editor-bar">
+                    <span><i class="fa-solid fa-terminal"></i> localstorage.json</span>
+                    <span>UTF-8</span>
+                </div>
+                <textarea id="jsonInput" placeholder='{"ugPhoneLang":"vi","UGPHONE-ID":"...","UGPHONE-Token":"..."}' spellcheck="false"></textarea>
+            </div>
+
+            <button class="btn-submit" id="btnRun" onclick="runAuto()">
+                <i class="fa-solid fa-rocket"></i> KHỞI CHẠY HỆ THỐNG
+            </button>
+        </div>
+
+        <footer>
+            <p>© 2026 UGPhone Tool · Nguyên lý: Fake Task ID (Already Completed)</p>
+            <p>Powered by Anya Blox Trái Cây</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        async function runAuto() {
+            const input = document.getElementById('jsonInput').value.trim();
+            const btn = document.getElementById('btnRun');
+
+            if (!input) {
+                return Swal.fire({ icon: 'error', title: 'Lỗi', text: 'Vui lòng dán mã JSON!', background: '#0c0c10', color: '#fff' });
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> ĐANG INJECT TASK...';
+
+            try {
+                const response = await fetch('/action/buy', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ rawData: input })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'THÀNH CÔNG!',
+                        html: `<div style="text-align:left; font-family:monospace; font-size:12px; background:#000; padding:15px; border-radius:8px; color:var(--accent-2); border:1px solid var(--success)">
+                                [QUEUE] Task: ${data.taskId}<br>
+                                [PROCESS] Handling...<br>
+                                [SUCCESS] Already completed!
+                               </div>`,
+                        background: '#0c0c10', color: '#fff'
+                    });
+                } else {
+                    Swal.fire({ icon: 'error', title: 'Thất bại', text: data.message, background: '#0c0c10', color: '#fff' });
+                }
+            } catch (e) {
+                Swal.fire({ icon: 'error', title: 'Lỗi kết nối', text: 'Không thể kết nối đến Render Server.', background: '#0c0c10', color: '#fff' });
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-rocket"></i> KHỞI CHẠY HỆ THỐNG';
+            }
+        }
+    </script>
+</body>
+</html>
